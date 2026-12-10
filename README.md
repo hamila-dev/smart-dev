@@ -278,7 +278,7 @@ uv run prek run --all-files   # hooks: secrets, lockfile, workflow security
 
 ## 5. Learning mode
 
-You said: if a step uses something you know, just do it. If you don't know it,
+If a step uses something you know, just do it. If you don't know it,
 first help you understand it, then apply it. That's exactly what it does.
 
 ```mermaid
