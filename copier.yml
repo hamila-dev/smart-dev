@@ -2,7 +2,7 @@
 #   New project:      uvx copier copy --trust gh:hamila-dev/smart-dev my-app
 #   Existing project: cd my-app && uvx copier copy --trust gh:hamila-dev/smart-dev .
 #   Get updates:      uvx copier update --trust
-# Full guide: docs/HOW-TO-USE.md
+# Full guide: README.md
 
 _min_copier_version: "9.4.0"
 _subdirectory: project

@@ -1,7 +1,7 @@
 # smart-dev in this project
 
 This project was set up with [smart-dev](https://github.com/hamila-dev/smart-dev).
-Full guide: <https://github.com/hamila-dev/smart-dev/blob/main/docs/HOW-TO-USE.md>
+Full guide: <https://github.com/hamila-dev/smart-dev#how-to-use-it>
 
 | I want to... | Run / open |
 |---|---|
