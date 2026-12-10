@@ -1,0 +1,91 @@
+"""FastAPI app: lifespan, request IDs, health and readiness checks."""
+
+import uuid
+from collections.abc import AsyncGenerator, Awaitable, Callable
+from contextlib import asynccontextmanager
+
+import structlog
+from fastapi import FastAPI, {% if llm_app %}HTTPException, {% endif %}Request, Response
+from fastapi.responses import JSONResponse
+{%- if llm_app %}
+from pydantic import BaseModel, Field
+{%- endif %}
+
+from .config import get_settings
+{%- if database %}
+from .db import check_database, dispose_engine
+{%- endif %}
+{%- if llm_app %}
+from .llm import Answer, LLMOutputError, answer_question, shutdown_tracing
+{%- endif %}
+from .logging import configure_logging, get_logger
+from .observability import setup_tracing
+
+log = get_logger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
+    settings = get_settings()
+    configure_logging(settings.log_level, json=settings.log_json)
+    tracing = setup_tracing(app, settings.app_name)
+    log.info("startup", environment=settings.environment, tracing=tracing)
+    yield
+{%- if llm_app %}
+    shutdown_tracing()  # send buffered Langfuse traces before exit
+{%- endif %}
+{%- if database %}
+    await dispose_engine()
+{%- endif %}
+    log.info("shutdown")
+
+
+app = FastAPI(title="{{ project_name }}", lifespan=lifespan)
+
+
+@app.middleware("http")
+async def request_id(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]]
+) -> Response:
+    """Tag every log line and response with a request ID (reuses X-Request-ID if sent)."""
+    rid = request.headers.get("x-request-id") or uuid.uuid4().hex
+    structlog.contextvars.clear_contextvars()
+    structlog.contextvars.bind_contextvars(request_id=rid)
+    response = await call_next(request)
+    response.headers["x-request-id"] = rid
+    return response
+
+
+@app.get("/health", tags=["ops"])
+async def health() -> dict[str, str]:
+    """Liveness: the process is up. Never checks dependencies."""
+    return {"status": "ok"}
+
+
+@app.get("/ready", tags=["ops"])
+async def ready() -> JSONResponse:
+    """Readiness: can we serve traffic? Checks dependencies; 503 if one is down."""
+    checks: dict[str, str] = {}
+{%- if database %}
+    checks["database"] = "ok" if await check_database() else "down"
+{%- endif %}
+    ok = all(v == "ok" for v in checks.values())
+    return JSONResponse(
+        {"status": "ok" if ok else "unavailable", "checks": checks},
+        status_code=200 if ok else 503,
+    )
+{%- if llm_app %}
+
+
+class Question(BaseModel):
+    question: str = Field(min_length=1, max_length=2000)
+
+
+@app.post("/ask", tags=["llm"])
+def ask(body: Question) -> Answer:
+    """Sync on purpose: FastAPI runs it in a thread pool, so the blocking LLM call is fine."""
+    try:
+        return answer_question(body.question)
+    except LLMOutputError as exc:
+        raise HTTPException(status_code=502, detail="The model returned an invalid answer") from exc
+{%- endif %}

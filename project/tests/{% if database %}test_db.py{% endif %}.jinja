@@ -1,0 +1,19 @@
+import pytest
+from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+
+from {{ package_name }} import db
+
+pytestmark = pytest.mark.anyio
+
+
+async def test_check_database_is_false_when_unreachable(monkeypatch: pytest.MonkeyPatch) -> None:
+    # port 1 on localhost: nothing listens there, so the connection fails fast
+    unreachable = create_async_engine("postgresql+psycopg://u:p@127.0.0.1:1/x")
+    monkeypatch.setattr(db, "engine", unreachable)
+    assert await db.check_database() is False
+    await unreachable.dispose()
+
+
+async def test_get_session_yields_a_session() -> None:
+    async for session in db.get_session():
+        assert isinstance(session, AsyncSession)

@@ -1,0 +1,40 @@
+# LLM quality evals (DeepEval). They cost money and use a judge model, so they run:
+#   nightly, by hand (Actions tab → Run workflow), or on PRs labelled `run-evals`.
+# Needs repo secrets: OPENAI_API_KEY (judge) + LLM_BASE_URL / LLM_API_KEY / LLM_MODEL (your app's model).
+name: Evals
+
+on:
+  schedule:
+    - cron: "41 2 * * *"
+  workflow_dispatch:
+  pull_request:
+    types: [labeled, synchronize]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals-{% raw %}${{ github.ref }}{% endraw %}
+  cancel-in-progress: true
+
+jobs:
+  evals:
+    if: {% raw %}github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'run-evals'){% endraw %}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked
+      - name: Run evals
+        run: uv run pytest evals -m eval --no-cov
+        env:
+          OPENAI_API_KEY: {% raw %}${{ secrets.OPENAI_API_KEY }}{% endraw %}
+          LLM_BASE_URL: {% raw %}${{ secrets.LLM_BASE_URL }}{% endraw %}
+          LLM_API_KEY: {% raw %}${{ secrets.LLM_API_KEY }}{% endraw %}
+          LLM_MODEL: {% raw %}${{ secrets.LLM_MODEL }}{% endraw %}
+          LANGFUSE_PUBLIC_KEY: {% raw %}${{ secrets.LANGFUSE_PUBLIC_KEY }}{% endraw %}
+          LANGFUSE_SECRET_KEY: {% raw %}${{ secrets.LANGFUSE_SECRET_KEY }}{% endraw %}
+          LANGFUSE_BASE_URL: {% raw %}${{ secrets.LANGFUSE_BASE_URL }}{% endraw %}

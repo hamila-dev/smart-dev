@@ -1,0 +1,188 @@
+# smart-dev: Copier template.
+#   New project:      uvx copier copy --trust gh:hamila-dev/smart-dev my-app
+#   Existing project: cd my-app && uvx copier copy --trust gh:hamila-dev/smart-dev .
+#   Get updates:      uvx copier update --trust
+# Full guide: docs/HOW-TO-USE.md
+
+_min_copier_version: "9.4.0"
+_subdirectory: project
+_preserve_symlinks: true
+_answers_file: .copier-answers.yml
+
+# ---------------------------------------------------------------- questions
+project_name:
+  type: str
+  help: Project name (shown in docs and AGENTS.md)
+  validator: "{% if not project_name.strip() %}Required{% endif %}"
+
+project_slug:
+  type: str
+  help: Folder / repo name
+  default: "{{ project_name.strip().lower().replace(' ', '-').replace('_', '-') }}"
+
+package_name:
+  type: str
+  help: Python package name (src/<package_name>)
+  default: "{{ project_slug.replace('-', '_') }}"
+  when: "{{ backend }}"
+  validator: "{% if not (package_name | regex_search('^[a-z][a-z0-9_]*$')) %}Lowercase letters, digits and _ only{% endif %}"
+
+description:
+  type: str
+  help: One-line description
+  default: "A {{ project_name }} service"
+
+new_project:
+  type: bool
+  help: Start a NEW project with example app code? (No = add smart-dev to an existing project, your code is never touched)
+  default: true
+
+backend:
+  type: bool
+  help: Python / FastAPI backend (uv, ruff, ty, pytest, Docker, CI)?
+  default: true
+
+database:
+  type: bool
+  help: PostgreSQL with SQLAlchemy + Alembic migrations?
+  default: "{{ backend }}"
+  when: "{{ backend }}"
+
+frontend:
+  type: bool
+  help: React / TypeScript frontend in ./frontend (adds its CI job)?
+  default: false
+
+llm_app:
+  type: bool
+  help: The app calls an LLM (Langfuse tracing, DeepEval evals, OWASP LLM checks)?
+  default: false
+  when: "{{ backend }}"
+
+mcp_server:
+  type: bool
+  help: The project exposes an MCP server (MCP Python SDK v2)?
+  default: false
+  when: "{{ backend }}"
+
+workflow:
+  type: str
+  help: Which workflow drives the agent?
+  choices:
+    "Superpowers - brainstorm, plan, TDD, review (default, any project)": superpowers
+    "AI Blueprint - build-plan + /feature gates (long product builds; needs Node 22)": blueprint
+    "None - only the technical skills": none
+  default: superpowers
+
+learning_mode:
+  type: bool
+  help: Adaptive learning mode? (agent does what you know silently, teaches what you don't)
+  default: true
+
+learner_profile:
+  type: str
+  help: Where your learner profile lives (shared by all your projects)
+  default: "~/.smart-dev/profile.md"
+  when: "{{ learning_mode }}"
+
+learning_notes_dir:
+  type: str
+  help: Where lessons and concept maps are written (e.g. a folder in your Obsidian vault)
+  default: docs/learning
+  when: "{{ learning_mode }}"
+
+python_version:
+  type: str
+  help: Python version
+  default: "3.13"
+  when: "{{ backend }}"
+
+coverage_min:
+  type: int
+  help: Minimum test coverage % (CI fails below it)
+  default: 80
+  when: "{{ backend }}"
+
+# ------------------------------------------------------------ file rules
+# Files you own after the first copy: created once, never overwritten by `copier update`.
+_skip_if_exists:
+  - "src/**"
+  - "tests/**"
+  - "evals/goldens.json"
+  - "migrations/versions/**"
+  - "docs/PROJECT.md"
+  - "README.md"
+  - "pyproject.toml"
+  - ".env.example"
+
+_exclude:
+  - "copier.yml"
+  - ".git"
+  # app code only for new projects
+  - "{% if not (new_project and backend) %}src{% endif %}"
+  - "{% if not (new_project and backend) %}tests{% endif %}"
+  - "{% if not (new_project and backend) %}pyproject.toml{% endif %}"
+  - "{% if not new_project %}README.md{% endif %}"
+  - "{% if not (new_project and backend and llm_app) %}evals{% endif %}"
+  - "{% if not (new_project and backend and database) %}alembic.ini{% endif %}"
+  - "{% if not (new_project and backend and database) %}migrations{% endif %}"
+  # production layer per stack
+  - "{% if not backend %}Dockerfile{% endif %}"
+  - "{% if not backend %}.dockerignore{% endif %}"
+  - "{% if not backend %}compose.yaml{% endif %}"
+  - "{% if not (backend or frontend) %}.github/workflows/ci.yml{% endif %}"
+  - "{% if not (backend and llm_app) %}.github/workflows/evals.yml{% endif %}"
+  # workflow choice: Blueprint owns planning/landing, so these superpowers skills go
+  - "{% if workflow != 'superpowers' %}*/skills/brainstorming{% endif %}"
+  - "{% if workflow != 'superpowers' %}*/skills/writing-plans{% endif %}"
+  - "{% if workflow != 'superpowers' %}*/skills/executing-plans{% endif %}"
+  - "{% if workflow != 'superpowers' %}*/skills/subagent-driven-development{% endif %}"
+  - "{% if workflow != 'superpowers' %}*/skills/finishing-a-development-branch{% endif %}"
+  - "{% if workflow != 'superpowers' %}*/skills/requesting-code-review{% endif %}"
+  - "{% if workflow != 'superpowers' %}*/skills/receiving-code-review{% endif %}"
+  - "{% if workflow == 'none' %}*/skills/test-driven-development{% endif %}"
+  - "{% if workflow == 'none' %}*/skills/systematic-debugging{% endif %}"
+  - "{% if workflow == 'none' %}*/skills/verification-before-completion{% endif %}"
+  - "{% if workflow == 'none' %}*/skills/using-git-worktrees{% endif %}"
+  # learning mode
+  - "{% if not learning_mode %}*/skills/adaptive-teaching{% endif %}"
+  - "{% if not learning_mode %}docs/learning{% endif %}"
+
+# ------------------------------------------------------------ after copy
+_tasks:
+  - command: "git init -q"
+    when: "{{ _copier_operation == 'copy' }}"
+  # learner profile: created once in your home folder, shared by every project
+  - command: >-
+      p='{{ learner_profile }}'; case "$p" in "~"*) p="$HOME${p#\~}";; esac;
+      if [ ! -f "$p" ]; then mkdir -p "$(dirname "$p")"
+      && cp .agents/skills/adaptive-teaching/profile.seed.md "$p"
+      && echo "Created your learner profile: $p"; fi
+    when: "{{ learning_mode }}"
+  - command: "uv lock --quiet"
+    when: "{{ _copier_operation == 'copy' and new_project and backend }}"
+  # AI Blueprint writes its own AGENTS.md; smart-dev's rules are appended below it.
+  - command: >-
+      mv AGENTS.md .smart-dev-agents.md
+      && npx -y create-ai-blueprint@1.17.0 -- --claude --codex --yes
+      && { printf '\n---\n\n'; cat .smart-dev-agents.md; } >> AGENTS.md
+      && rm .smart-dev-agents.md
+      || { [ -f AGENTS.md ] || mv .smart-dev-agents.md AGENTS.md; echo "AI Blueprint install failed: run it later with npx create-ai-blueprint@1.17.0"; }
+    when: "{{ _copier_operation == 'copy' and workflow == 'blueprint' }}"
+
+_message_after_copy: |
+  smart-dev is in place for {{ project_name }}.
+
+  Next steps (details: docs/SMART-DEV.md):
+    1. cp .env.example .env   and fill in your keys
+  {%- if backend %}
+    2. uv sync && uv run prek install     (git hooks)
+    3. uv run pytest                      (should be green)
+  {%- endif %}
+  {%- if workflow == 'blueprint' %}
+    4. In your agent: /onboard, then write blueprint/build-plan.md
+  {%- else %}
+    4. Open your agent here and describe the first feature
+  {%- endif %}
+
+  Later, to pull smart-dev improvements:  uvx copier update --trust

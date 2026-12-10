@@ -1,0 +1,32 @@
+# {{ project_name }}: project notes for agents
+
+{{ description }}
+
+Fill this in and keep it short. Every agent reads it (via AGENTS.md section 6).
+
+## Stack
+{%- if backend %}
+- Backend: Python {{ python_version }}, FastAPI, uv{% if database %}, PostgreSQL (SQLAlchemy async + Alembic){% endif %}
+{%- endif %}
+{%- if frontend %}
+- Frontend: React + TypeScript in `frontend/` (pnpm)
+{%- endif %}
+{%- if llm_app %}
+- LLM: OpenAI-compatible API (Ollama locally), traced with Langfuse, evals with DeepEval
+{%- endif %}
+{%- if mcp_server %}
+- MCP server: `src/{{ package_name }}/mcp_server.py` (MCP Python SDK v2)
+{%- endif %}
+
+## Commands
+{%- if backend %}
+- Run: `uv run uvicorn {{ package_name }}.main:app --reload`
+- Full stack: `docker compose up --build`
+{%- endif %}
+- Quality gates: AGENTS.md section 4
+
+## Architecture
+<!-- Main parts and how a request flows. Generate diagrams with the code-wiki skill. -->
+
+## Conventions
+<!-- Naming, folder layout, error handling, anything an agent keeps getting wrong. -->

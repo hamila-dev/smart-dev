@@ -1,0 +1,23 @@
+# {{ project_name }}
+
+{{ description }}
+
+{% if backend -%}
+## Run it
+
+```bash
+cp .env.example .env
+uv sync
+uv run uvicorn {{ package_name }}.main:app --reload   # http://localhost:8000/docs
+```
+{%- if database %}
+
+With PostgreSQL: `docker compose up --build`, then `uv run alembic upgrade head`.
+{%- endif %}
+
+## Checks
+
+See AGENTS.md section 4. CI runs the same gates on every PR.
+{%- endif %}
+
+Built with [smart-dev](https://github.com/hamila-dev/smart-dev): see `docs/SMART-DEV.md`.
