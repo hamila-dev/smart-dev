@@ -18,82 +18,98 @@ Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode).
 ## Everything included
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {
+  "fontFamily": "ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif",
+  "primaryColor": "#111827", "primaryTextColor": "#FFFFFF", "primaryBorderColor": "#111827",
+  "cScale0": "#111827", "cScaleLabel0": "#FFFFFF",
+  "cScale1": "#6366F1", "cScaleLabel1": "#FFFFFF",
+  "cScale2": "#0EA5E9", "cScaleLabel2": "#FFFFFF",
+  "cScale3": "#8B5CF6", "cScaleLabel3": "#FFFFFF",
+  "cScale4": "#14B8A6", "cScaleLabel4": "#FFFFFF",
+  "cScale5": "#EC4899", "cScaleLabel5": "#FFFFFF",
+  "cScale6": "#F59E0B", "cScaleLabel6": "#1F2937",
+  "cScale7": "#10B981", "cScaleLabel7": "#FFFFFF",
+  "cScale8": "#F43F5E", "cScaleLabel8": "#FFFFFF",
+  "cScale9": "#3B82F6", "cScaleLabel9": "#FFFFFF",
+  "cScale10": "#65A30D", "cScaleLabel10": "#FFFFFF",
+  "cScale11": "#64748B", "cScaleLabel11": "#FFFFFF"
+}}}%%
 mindmap
-  root((smart-dev))
-    Agents
-      AGENTS.md rules
-      CLAUDE.md imports AGENTS.md
-      Claude Code
-      Codex
-      Cursor
-      Gemini CLI
-      Copilot and VS Code
-    Workflow
-      brainstorming
-      writing-plans
-      executing-plans
-      subagent-driven-development
-      test-driven-development
-      systematic-debugging
-      verification-before-completion
-      code review
-      worktrees and clean merges
-      or AI Blueprint instead
-    Learning
-      adaptive-teaching skill
-      learner profile
-      known: just do it
-      new: understand then apply
-      lessons and concept map
-    MCP tools
-      GitHub
-      Postgres read-only
-      Context7 docs
-      21st UI components
-      Playwright browser
-      Fetch
-      Sequential thinking
-    Know
-      code-wiki
-      c4-architecture
-      Graphify code graph
-    Build
-      fastapi-patterns
-      postgres-patterns
-      mcp-server-patterns
-      uv and uv.lock
-      Alembic migrations
-      MCP server SDK v2
-    Prove
-      ruff lint and format
-      ty type checks
-      pytest and coverage gate
-      eval-harness
-      rag-pipeline-review
-      DeepEval LLM evals
-    Secure
-      security-review
-      gitleaks secrets
-      pip-audit CVEs
-      CodeQL
-      Trivy image scan
-      zizmor workflow lint
-      Strix pentest
-      Dependabot updates
-    Ship
-      prek git hooks
-      GitHub Actions CI
-      docker-patterns
-      deployment-patterns
-      non-root Docker image
-      health and ready checks
-    Watch
-      structlog JSON logs
-      OpenTelemetry tracing
-      Langfuse LLM traces
-    Update
-      Copier template
-      copier update
+  root((✨ smart-dev))
+    b1(🤖 Agents)
+      n2(AGENTS.md rules)
+      n3(CLAUDE.md imports AGENTS.md)
+      n4(Claude Code)
+      n5(Codex)
+      n6(Cursor)
+      n7(Gemini CLI)
+      n8(Copilot and VS Code)
+    b9(🧭 Workflow)
+      n10(brainstorming)
+      n11(writing-plans)
+      n12(executing-plans)
+      n13(subagent-driven-development)
+      n14(test-driven-development)
+      n15(systematic-debugging)
+      n16(verification-before-completion)
+      n17(code review)
+      n18(worktrees and clean merges)
+      n19(or AI Blueprint instead)
+    b20(🎓 Learning)
+      n21(adaptive-teaching skill)
+      n22(learner profile)
+      n23(known: just do it)
+      n24(new: understand then apply)
+      n25(lessons and concept map)
+    b26(🔌 MCP tools)
+      n27(GitHub)
+      n28(Postgres read-only)
+      n29(Context7 docs)
+      n30(21st UI components)
+      n31(Playwright browser)
+      n32(Fetch)
+      n33(Sequential thinking)
+    b34(🧠 Know)
+      n35(code-wiki)
+      n36(c4-architecture)
+      n37(Graphify code graph)
+    b38(🛠️ Build)
+      n39(fastapi-patterns)
+      n40(postgres-patterns)
+      n41(mcp-server-patterns)
+      n42(uv and uv.lock)
+      n43(Alembic migrations)
+      n44(MCP server SDK v2)
+    b45(✅ Prove)
+      n46(ruff lint and format)
+      n47(ty type checks)
+      n48(pytest and coverage gate)
+      n49(eval-harness)
+      n50(rag-pipeline-review)
+      n51(DeepEval LLM evals)
+    b52(🔒 Secure)
+      n53(security-review)
+      n54(gitleaks secrets)
+      n55(pip-audit CVEs)
+      n56(CodeQL)
+      n57(Trivy image scan)
+      n58(zizmor workflow lint)
+      n59(Strix pentest)
+      n60(Dependabot updates)
+    b61(🚀 Ship)
+      n62(prek git hooks)
+      n63(GitHub Actions CI)
+      n64(docker-patterns)
+      n65(deployment-patterns)
+      n66(non-root Docker image)
+      n67(health and ready checks)
+    b68(📈 Watch)
+      n69(structlog JSON logs)
+      n70(OpenTelemetry tracing)
+      n71(Langfuse LLM traces)
+    b72(🔄 Update)
+      n73(Copier template)
+      n74(copier update)
 ```
 
 ## Quick start
