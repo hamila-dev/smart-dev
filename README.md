@@ -15,28 +15,85 @@ Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode).
 - **Stays up to date**: it's a [Copier](https://copier.readthedocs.io) template,
   so every project can pull improvements later.
 
+## Everything included
+
 ```mermaid
 mindmap
   root((smart-dev))
     Agents
-      AGENTS.md
-      skills
-      MCP configs
+      AGENTS.md rules
+      CLAUDE.md imports AGENTS.md
+      Claude Code
+      Codex
+      Cursor
+      Gemini CLI
+      Copilot and VS Code
     Workflow
-      Superpowers
-      AI Blueprint
-    Production
-      quality gates
-      CI and security
-      Docker
-      observability
-    LLM and MCP
-      Langfuse
-      DeepEval
-      MCP SDK v2
+      brainstorming
+      writing-plans
+      executing-plans
+      subagent-driven-development
+      test-driven-development
+      systematic-debugging
+      verification-before-completion
+      code review
+      worktrees and clean merges
+      or AI Blueprint instead
     Learning
+      adaptive-teaching skill
       learner profile
-      adaptive-teaching
+      known: just do it
+      new: understand then apply
+      lessons and concept map
+    MCP tools
+      GitHub
+      Postgres read-only
+      Context7 docs
+      21st UI components
+      Playwright browser
+      Fetch
+      Sequential thinking
+    Know
+      code-wiki
+      c4-architecture
+      Graphify code graph
+    Build
+      fastapi-patterns
+      postgres-patterns
+      mcp-server-patterns
+      uv and uv.lock
+      Alembic migrations
+      MCP server SDK v2
+    Prove
+      ruff lint and format
+      ty type checks
+      pytest and coverage gate
+      eval-harness
+      rag-pipeline-review
+      DeepEval LLM evals
+    Secure
+      security-review
+      gitleaks secrets
+      pip-audit CVEs
+      CodeQL
+      Trivy image scan
+      zizmor workflow lint
+      Strix pentest
+      Dependabot updates
+    Ship
+      prek git hooks
+      GitHub Actions CI
+      docker-patterns
+      deployment-patterns
+      non-root Docker image
+      health and ready checks
+    Watch
+      structlog JSON logs
+      OpenTelemetry tracing
+      Langfuse LLM traces
+    Update
+      Copier template
+      copier update
 ```
 
 ## Quick start
