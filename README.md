@@ -424,7 +424,7 @@ add `llm.py` following the template.
 
 | | Superpowers (default) | AI Blueprint |
 |---|---|---|
-| Best for | any project, labs, short builds, smart-dev itself | long product builds with a feature list (PFE, Lamba) |
+| Best for | any project, labs, short builds, smart-dev itself | long product builds with a feature list |
 | How | brainstorm → plan → TDD → review, per task | `/feature → /implement → /check → /audit → /complete` from `blueprint/build-plan.md` |
 | Memory between sessions | plans in docs | specs, history and findings in `blueprint/` |
 | Cost | none | more ceremony per feature, Node 22 |
