@@ -1,7 +1,11 @@
-"""Generate every agent's MCP config from one server list. Run: python3 scripts/gen_mcp.py"""
+"""Generate every agent's MCP config from one server list.
+
+Run from the smart-dev repo: python3 scripts/gen_mcp.py  (writes into project/)
+Then commit, tag a release, and projects get it with `copier update`.
+"""
 import json, pathlib
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
+ROOT = pathlib.Path(__file__).resolve().parent.parent / "project"
 
 # name: (kind, spec). env/header values name an environment variable.
 SERVERS = {
@@ -43,7 +47,7 @@ write(".mcp.json", {"mcpServers": build(lambda v: "${%s}" % v, "url", http_type=
 # Cursor
 write(".cursor/mcp.json", {"mcpServers": build(lambda v: "${env:%s}" % v, "url")})
 # Gemini CLI
-write(".gemini/settings.json", {"contextFileName": "AGENTS.md",
+write(".gemini/settings.json", {"context": {"fileName": "AGENTS.md"},
                                 "mcpServers": build(lambda v: "$" + v, "httpUrl")})
 # VS Code / Copilot: prompts for secrets once, stores them securely
 ids = {}

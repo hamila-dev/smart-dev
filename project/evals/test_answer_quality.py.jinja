@@ -1,0 +1,39 @@
+"""LLM quality evals (DeepEval). Slow, need a judge key (OPENAI_API_KEY), cost money.
+
+Run:  uv run pytest evals -m eval --no-cov
+CI runs them nightly and on PRs labelled `run-evals` (.github/workflows/evals.yml).
+Add a golden to evals/goldens.json for every bug you fix in an answer.
+"""
+
+import json
+from pathlib import Path
+
+import pytest
+from deepeval import assert_test
+from deepeval.metrics import GEval
+from deepeval.test_case import LLMTestCase, LLMTestCaseParams
+
+from {{ package_name }}.llm import answer_question
+
+GOLDENS = json.loads((Path(__file__).parent / "goldens.json").read_text())
+
+correctness = GEval(
+    name="Correctness",
+    criteria="Does the actual output agree with the expected output? Extra detail is fine.",
+    evaluation_params=[
+        LLMTestCaseParams.INPUT,
+        LLMTestCaseParams.ACTUAL_OUTPUT,
+        LLMTestCaseParams.EXPECTED_OUTPUT,
+    ],
+    threshold=0.7,
+)
+
+
+@pytest.mark.eval
+@pytest.mark.parametrize("golden", GOLDENS, ids=[g["question"][:40] for g in GOLDENS])
+def test_answer_quality(golden: dict[str, str]) -> None:
+    actual = answer_question(golden["question"]).answer
+    case = LLMTestCase(
+        input=golden["question"], actual_output=actual, expected_output=golden["expected"]
+    )
+    assert_test(case, [correctness])

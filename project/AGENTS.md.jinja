@@ -1,0 +1,157 @@
+# AGENTS.md: {{ project_name }}
+
+Rules for every AI coding agent working in this project (Claude Code, Codex,
+Cursor, Gemini CLI, GitHub Copilot, OpenCode, and others). Skills live in
+`.agents/skills/<name>/SKILL.md`: **read a skill's SKILL.md before the step
+that uses it.**
+
+{{ description }}
+
+{% if learning_mode -%}
+## 0. Who you work with: adaptive learning mode
+
+The developer is learning while building. Before each step, check the learner
+profile at `{{ learner_profile }}` and follow the `adaptive-teaching` skill:
+
+- Concept marked **known** → just do it. No explanation.
+- Concept marked **learning** → one-line reminder, then let him write the core
+  part (a `TODO(human)` of 5-10 lines) and make the first guess when debugging.
+- Concept marked **new** or not in the profile → **Understand** first (one-line
+  definition, an analogy, a small mind map), then **Apply** (you do the worked
+  part, he does one small part), then one check question.
+- Lessons and concept maps go to `{{ learning_notes_dir }}/`.
+- At the end of a session, propose profile updates (new → learning → known);
+  he confirms before you edit the profile.
+- If he says "just do it", skip teaching for that step (it doesn't count as practice).
+
+{% endif -%}
+## 1. Workflow
+
+{% if workflow == 'superpowers' -%}
+Plan → build → prove, one feature at a time.
+
+1. **brainstorming**: before any new feature, agree on a design. No code until
+   the design is approved.
+2. **writing-plans**: turn the design into small, testable tasks.
+3. **executing-plans** (or **subagent-driven-development** if your agent can
+   start sub-agents): do the tasks one by one.
+4. **test-driven-development**: write a failing test first, then the code.
+5. **systematic-debugging**: for any bug, find the root cause before fixing.
+6. **verification-before-completion**: never say "done" without running the
+   quality gates in section 4.
+7. **requesting-code-review** / **receiving-code-review**: review before merge.
+8. **finishing-a-development-branch**: merge or open a PR cleanly.
+{%- elif workflow == 'blueprint' -%}
+AI Blueprint owns the workflow: planning, specs, branches, commits and landing.
+The loop is `/feature` → `/implement` → `/check` → `/audit current` →
+`/complete` (Codex: `$feature`, ...). See `blueprint/workflow.md`.
+
+- Feature work starts with `/feature` and lives in
+  `blueprint/context/current-feature.md`. Don't write other plan files.
+- Bugs: `/debug` diagnoses, `/fix` specs the repair.
+- Finish only with `/complete`.
+
+Helper skills used *inside* Blueprint steps:
+- During `/implement`: **test-driven-development** (once a test runner exists).
+- When `/check` fails: **systematic-debugging**, investigation phases only.
+- Before saying a step is done: **verification-before-completion** with the
+  quality gates in section 4.
+{%- else -%}
+No fixed workflow. Keep changes small, test them, and run the quality gates in
+section 4 before saying "done".
+{%- endif %}
+
+Record important decisions in `docs/decisions/` (one short file each: context,
+decision, consequences).
+
+## 2. Skills by task
+
+| When you are... | Read this skill |
+|---|---|
+| Explaining code, documenting, drawing architecture / DB schema | `code-wiki` |
+| Drawing C4 architecture diagrams | `c4-architecture` |
+| Building a FastAPI backend | `fastapi-patterns` |
+| Designing or querying PostgreSQL / pgvector | `postgres-patterns` |
+| Building or changing an MCP server | `mcp-server-patterns` |
+| Building or debugging RAG (ChromaDB, pgvector) | `rag-pipeline-review` |
+| Testing LLM / agent quality (not just code) | `eval-harness` |
+| Writing Dockerfiles or docker-compose | `docker-patterns` |
+| Deploying, CI/CD, health checks, rollbacks | `deployment-patterns` |
+| Touching auth, user input, secrets, APIs, LLM prompts | `security-review` |
+{%- if workflow != 'none' %}
+| Parallel work in isolated branches | `using-git-worktrees` |
+{%- endif %}
+{%- if learning_mode %}
+| Any step that uses a concept not marked "known" in the profile | `adaptive-teaching` |
+{%- endif %}
+
+## 3. Tools (MCP servers and CLIs)
+
+- **GitHub** (MCP): issues, PRs, branches, Actions runs, code search. Ask before
+  creating, merging or closing anything.
+- **Postgres** (MCP, read-only): inspect the real schema, run SELECTs, explain
+  slow queries. Schema changes go through migrations in code, never this tool.
+- **Context7** (MCP): fetch current docs before using any library API.
+- **Fetch** (MCP): read a web page as Markdown.
+- **Sequential thinking** (MCP): break a hard problem into steps.
+- **21st** (MCP): search React components before hand-writing one.
+- **Playwright** (MCP): test the running app in a real browser.
+- **Graphify** (CLI, if `graphify-out/` exists): query the code graph.
+- **Strix** (CLI): AI pentest before a release.
+- **Langfuse**: trace every LLM call; evals go through `eval-harness`.
+
+Setup for each tool: `docs/TOOLS.md`.
+
+## 4. Quality gates (definition of done)
+
+A change is done only when all of these pass locally. CI runs the same checks.
+{% if backend %}
+```bash
+uv sync --locked                 # dependencies match uv.lock
+uv run ruff format --check .     # formatting
+uv run ruff check .              # lint (incl. security rules)
+uv run ty check                  # types
+uv run pytest                    # tests + coverage >= {{ coverage_min }}%
+uv run prek run --all-files      # git hooks: secrets, lockfile, workflows
+```
+{%- endif %}
+{%- if frontend %}
+```bash
+cd frontend && pnpm install --frozen-lockfile && pnpm lint && pnpm typecheck && pnpm test
+```
+{%- endif %}
+{%- if llm_app %}
+
+LLM changes (prompts, models, retrieval): also run `uv run pytest evals -m eval`
+(needs an LLM key; costs money) and compare against the last run.
+{%- endif %}
+{%- if not backend and not frontend %}
+
+Add this project's lint / type / test commands here.
+{%- endif %}
+
+## 5. Ground rules
+
+- Small, focused changes. One feature per branch.
+- Never commit secrets. Use `.env` (git-ignored) and keep `.env.example` current.
+- Don't invent APIs, files, tables or functions. Read the code or docs first.
+- Explain what you changed and why in plain language, with file links.
+- New dependency? Say why the standard library or an existing one won't do.
+{%- if backend %}
+- Config comes from environment variables via `config.py` (pydantic-settings),
+  never hard-coded.
+- Log with the structured logger (`get_logger`), never `print`.
+{%- endif %}
+{%- if database %}
+- Schema changes: `uv run alembic revision --autogenerate -m "..."`, review the
+  file, then `uv run alembic upgrade head`. Never edit the DB by hand.
+{%- endif %}
+{%- if llm_app %}
+- LLM output is untrusted input: validate it with Pydantic before using it, and
+  never let it run code, SQL or tools without a check (OWASP LLM Top 10).
+{%- endif %}
+- Keep `docs/wiki/` up to date with `code-wiki` after big changes.
+
+## 6. Project-specific notes
+
+Stack, architecture and conventions for this project: see `docs/PROJECT.md`.

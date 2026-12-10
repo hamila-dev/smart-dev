@@ -1,0 +1,27 @@
+"""MCP server (MCP Python SDK v2). Run over stdio: uv run python -m {{ package_name }}.mcp_server"""
+
+from mcp.server import MCPServer
+
+from .config import get_settings
+
+server = MCPServer(
+    name="{{ project_slug }}",
+    instructions="Tools for {{ project_name }}.",
+)
+
+
+@server.tool()
+def service_info() -> dict[str, str]:
+    """Return the service name and environment."""
+    s = get_settings()
+    return {"name": s.app_name, "environment": s.environment}
+
+
+@server.tool()
+def word_count(text: str) -> int:
+    """Count the words in a text. Replace with your own tools."""
+    return len(text.split())
+
+
+if __name__ == "__main__":  # pragma: no cover
+    server.run("stdio")

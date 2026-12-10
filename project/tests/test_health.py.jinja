@@ -1,0 +1,49 @@
+import pytest
+from httpx import AsyncClient
+
+pytestmark = pytest.mark.anyio
+
+
+async def test_health_is_ok(client: AsyncClient) -> None:
+    r = await client.get("/health")
+    assert r.status_code == 200
+    assert r.json() == {"status": "ok"}
+
+
+async def test_request_id_is_echoed(client: AsyncClient) -> None:
+    r = await client.get("/health", headers={"x-request-id": "abc123"})
+    assert r.headers["x-request-id"] == "abc123"
+
+
+async def test_request_id_is_generated(client: AsyncClient) -> None:
+    r = await client.get("/health")
+    assert len(r.headers["x-request-id"]) == 32
+{% if database %}
+
+async def test_ready_reports_database_down(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def down() -> bool:
+        return False
+
+    monkeypatch.setattr("{{ package_name }}.main.check_database", down)
+    r = await client.get("/ready")
+    assert r.status_code == 503
+    assert r.json()["checks"] == {"database": "down"}
+
+
+async def test_ready_ok_when_database_up(
+    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def up() -> bool:
+        return True
+
+    monkeypatch.setattr("{{ package_name }}.main.check_database", up)
+    r = await client.get("/ready")
+    assert r.status_code == 200
+{%- else %}
+
+async def test_ready_is_ok(client: AsyncClient) -> None:
+    r = await client.get("/ready")
+    assert r.status_code == 200
+{%- endif %}
