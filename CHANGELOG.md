@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Fixed setup on Windows: the steps after copying (learner profile, AI Blueprint)
+  are now Python (`scripts/after_copy.py`) instead of shell commands that failed
+  in cmd.exe.
+- Fixed skills on Windows: setup now fills `.claude/skills`, and
+  `scripts/link-skills.py` repairs links that git checked out as small text files.
+  Its own copies are refreshed on every run; skills you added yourself are kept.
+- Claude Code gets access to the lessons folder when it is outside the project
+  (e.g. an Obsidian vault).
+
 ## v2.0.0 (2026-12-10)
 
 smart-dev is now a **Copier template** with a production layer and a learning mode.
