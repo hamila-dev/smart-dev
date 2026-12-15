@@ -323,7 +323,8 @@ concepts:
 
 **Where lessons go:** `docs/learning/<concept>.md`, plus one line in
 `docs/learning/MAP.md`. During setup you can point this at your Obsidian vault
-(e.g. `~/obsidian/AI Engineering/learning`); the notes use `[[wikilinks]]`, so
+(e.g. `~/Documents/obsidian/AI Engineering/learning`), and Claude Code gets
+access to that folder; the notes use `[[wikilinks]]`, so
 the graph view shows how concepts connect.
 
 **Levels move with you.** At the end of a session the agent proposes changes
@@ -452,6 +453,7 @@ write `blueprint/build-plan.md`.
 copier.yml          setup questions + which files each answer includes
 project/            the template (files ending in .jinja get filled in)
 scripts/gen_mcp.py  edit one MCP server list → regenerate every agent's config
+scripts/after_copy.py  setup steps Copier runs after a copy (Windows, macOS, Linux)
 docs/research/      why it's built this way (sources)
 docs/decisions/     decision records
 CHANGELOG.md
@@ -476,7 +478,7 @@ changes in `CHANGELOG.md`.
 
 | Problem | Fix |
 |---|---|
-| Windows: `.claude/skills` entries are tiny text files | Symlinks are off. Run `python scripts/link-skills.py` (copies if it can't link), or enable Developer Mode + `git config core.symlinks true` |
+| Windows: `.claude/skills` entries are tiny text files | Happens when you clone a project made on Linux or macOS. Run `python scripts/link-skills.py` (copies if it can't link), or enable Developer Mode + `git config core.symlinks true` |
 | `uv sync --locked` fails in CI | you changed `pyproject.toml` without relocking: `uv lock` and commit `uv.lock` |
 | First `prek run` is slow | it downloads Go once to build the gitleaks hook |
 | zizmor hook complains about GitHub API access | it runs online audits when `GH_TOKEN` is set. Unset it or run `zizmor --offline` |

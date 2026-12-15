@@ -9,6 +9,9 @@
       "Bash(git push --force:*)",
       "Bash(git push -f:*)"
     ]{% if learning_mode %},
-    "additionalDirectories": ["{{ learner_profile | replace('/profile.md', '') }}"]{% endif %}
+    "additionalDirectories": [
+      {{ learner_profile | replace('\\', '/') | replace('/profile.md', '') | tojson }}{% if learning_notes_dir != 'docs/learning' %},
+      {{ learning_notes_dir | replace('\\', '/') | tojson }}{% endif %}
+    ]{% endif %}
   }
 }
