@@ -1,0 +1,12 @@
+{
+  "source_sha": "uncommitted",
+  "generated_at": "2026-12-20T00:00:00Z",
+  "modules_documented": [
+    "main",
+    "config",
+    "logging",
+    "observability",
+    "database",
+    "getting-started"
+  ]
+}
